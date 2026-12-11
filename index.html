@@ -4034,7 +4034,7 @@ function lampLoop(){if(LS.raf)return;let t0=performance.now();const st=n=>{const
 function lampToggle(){LAMP.step++;let on=LAMP.step<LAMP.hues.length;if(!on)LAMP.step=-1;el.classList.toggle('lampon',on);if(on)el.style.setProperty('--h',LAMP.hues[LAMP.step]);lampSync();lampSound(on)}
 function lampPull(){lampAudio();if(lgRM()){lampToggle();return}LS.v=Math.max(LS.v,720);LS.xv+=(Math.random()<.5?-1:1)*(70+Math.random()*40);LS.snap=1;lampLoop();setTimeout(lampToggle,70)}
 function lampInit(on){if(!el)return;el.classList.toggle('lampui',on);if(!on)return;if(!el._lp){el._lp=1;el.style.setProperty('--h',LAMP.hues[0]);if(LAMP_START_ON){LAMP.step=0;el.classList.add('lampon')}
-el.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.lampcord');if(!g||!el.classList.contains('lampui'))return;e.preventDefault();lampAudio();const svg=g.closest('svg'),sc=340/Math.max(1,svg.getBoundingClientRect().width),y0=e.clientY,x0=e.clientX;let d=0,f=0;LS.drag=1;LS.t=LS.p;LS.xt=LS.x;const mv=m=>{let dx=(m.clientX-x0)*sc,dy=(m.clientY-y0)*sc;const vx=dx,vy=132+dy,r=Math.hypot(vx,vy)||1;d=Math.hypot(dx,dy);if(r>132){const e=132+190*(1-Math.exp(-(r-132)/190));dx=vx/r*e;dy=vy/r*e-132}else if(r<28){dx=vx/r*28;dy=vy/r*28-132}LS.t=dy;LS.xt=dx;if(d>=24&&!f){f=1;lampToggle()}},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);LS.drag=0;if(d<3)lampPull();else{LS.snap=1;LS.xv+=(Math.random()<.5?-1:1)*40;lampLoop()}};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);lampLoop()});
+el.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.lampcord');if(!g||!el.classList.contains('lampui'))return;e.preventDefault();lampAudio();const svg=g.closest('svg'),sc=340/Math.max(1,svg.getBoundingClientRect().width),y0=e.clientY,x0=e.clientX;let d=0,f=0;LS.drag=1;LS.t=LS.p;LS.xt=LS.x;const mv=m=>{let dx=(m.clientX-x0)*sc,dy=(m.clientY-y0)*sc;const vx=dx,vy=132+dy,r=Math.hypot(vx,vy)||1;d=Math.hypot(dx,dy);if(r<28){dx=vx/r*28;dy=vy/r*28-132}LS.t=dy;LS.xt=dx;if(d>=24&&!f){f=1;lampToggle()}},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);LS.drag=0;if(d<3)lampPull();else{LS.snap=1;LS.xv+=(Math.random()<.5?-1:1)*40;lampLoop()}};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);lampLoop()});
 el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.lampcord')){e.preventDefault();lampPull()}});
 el.addEventListener('click',e=>{if(el.classList.contains('lampui')&&!el.classList.contains('lampon')&&e.target.closest('.lgs')&&!e.target.closest('.lampcord'))lampPull()})}
 lampSync()}
@@ -4883,4 +4883,89 @@ mo=new MutationObserver(function(m){for(var i=0;i<m.length;i++){var t=m[i].targe
 new MutationObserver(sched).observe(d.documentElement,{attributes:true,attributeFilter:['data-theme']});
 setTimeout(run,1500);
 })();
-</script></body></html>
+</script><style id="lampcss">
+html body #th#th{display:none!important}
+#lamp{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#lamp svg{width:100%;height:100%;display:block}
+html.lfade *,html.lfade *::before,html.lfade *::after{transition:none!important}
+html.lfade::view-transition{pointer-events:none}
+html.lfade::view-transition-old(root){animation:lampfade .55s ease-in-out both!important;z-index:3}
+html.lfade::view-transition-new(root){animation:none!important;z-index:2}
+html.lfade #lamp{view-transition-name:lamp}
+html.lfade::view-transition-group(lamp){animation:none}
+html.lfade::view-transition-old(lamp){display:none}
+html.lfade::view-transition-new(lamp){animation:none}
+@keyframes lampfade{to{opacity:0}}
+#lamp button{will-change:transform}
+#lamp .cord{stroke:#555;stroke-width:1.8;fill:none}
+#lamp button{position:absolute;left:0;top:0;width:60px;height:76px;margin:0;padding:0;border:0;background:none;pointer-events:auto;touch-action:none;cursor:grab;transform-origin:50% 0;-webkit-tap-highlight-color:transparent;user-select:none}
+#lamp button:active{cursor:grabbing}
+#lamp button:focus-visible{outline:2px solid #e8a317;border-radius:30px}
+#lamp button svg{overflow:visible}
+#lamp .halo{opacity:0;transition:opacity .45s}
+#lamp .glass{fill:#6d6d70;stroke:#aaa;stroke-width:1.2;transition:fill .35s,stroke .35s}
+#lamp .fil{fill:none;stroke:#bbb;stroke-width:1.4;transition:stroke .35s}
+#lamp.on .halo{opacity:1;animation:lampglow 3s ease-in-out infinite}
+#lamp.on .glass{fill:#ffd55a;stroke:#e8a317}
+#lamp.on .fil{stroke:#fff}
+@keyframes lampglow{50%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){#lamp.on .halo{animation:none}}
+@media print{#lamp{display:none}}
+</style>
+<script id="lampjs">
+(function(){
+const th=document.getElementById('th'),R=document.documentElement;if(!th)return;
+const box=document.createElement('div');box.id='lamp';
+box.innerHTML='<svg aria-hidden="true"><path class="cord"/></svg><button type="button"><svg width="60" height="76" viewBox="0 0 60 76" aria-hidden="true"><defs><radialGradient id="lampg"><stop offset="0" stop-color="#ffe08a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc93c" stop-opacity=".4"/><stop offset="1" stop-color="#ffc93c" stop-opacity="0"/></radialGradient></defs><circle class="halo" cx="30" cy="37" r="62" fill="url(#lampg)"/><rect x="22" y="0" width="16" height="18" rx="3" fill="#3a3a3a"/><path d="M22 6h16M22 11h16" stroke="#777" stroke-width="1.5"/><path class="glass" d="M23 18h14c0 8 9 12 9 23a16 16 0 01-32 0c0-11 9-15 9-23z"/><path class="fil" d="M26 20l1 18 3-5 3 5 1-18"/></svg></button>';
+document.body.appendChild(box);
+const cord=box.querySelector('.cord'),btn=box.querySelector('button');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),dark=matchMedia('(prefers-color-scheme:dark)');
+const isLight=()=>(R.dataset.theme||(dark.matches?'dark':'light'))==='light';
+const sync=()=>{const l=isLight();box.classList.toggle('on',l);btn.setAttribute('aria-pressed',l);btn.setAttribute('aria-label',l?'Pull to turn the light off (dark mode)':'Pull to turn the light on (light mode)')};
+new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['data-theme']});
+dark.addEventListener&&dark.addEventListener('change',sync);sync();
+/* the page's own theme switch still does the work; its reveal circle now starts at the bulb */
+let run=0;
+function fade(){
+const n=isLight()?'dark':'light',id=++run;
+try{__sfx.theme(n==='dark')}catch(e){}
+const set=()=>{const sy=scrollY;R.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}sync();scrollTo({top:sy,behavior:'instant'})};
+const done=()=>{if(id===run)R.classList.remove('lfade')};
+R.classList.add('lfade');
+if(document.startViewTransition&&!calm.matches){document.startViewTransition(set).finished.then(done,done);return}
+const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:998;pointer-events:none;background:'+getComputedStyle(document.body).backgroundColor;
+document.body.appendChild(o);set();
+const a=o.animate({opacity:[.9,0]},{duration:450,easing:'ease'});a.onfinish=()=>{o.remove();done()}}
+/* caught on window first, so the older circle-reveal handlers never run */
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#th,#rail .tb')){e.preventDefault();e.stopImmediatePropagation();fade()}},true);
+const L=112;let ax=0,x=26,y=L,vx=0,vy=0,drag=null,last=0,t=0;
+const place=()=>{ax=R.clientWidth-42};place();addEventListener('resize',place);
+function draw(){
+const px=ax+x,py=y,a=Math.atan2(-x,Math.max(y,1));
+cord.setAttribute('d','M'+ax+' 0 Q'+(ax+x/2-(drag?0:vx*.05))+' '+(y/2)+' '+px+' '+py);
+btn.style.transform='translate('+(px-30)+'px,'+py+'px) rotate('+a+'rad)'}
+function frame(now){
+const dt=Math.min((now-last)/1000||.016,.032);last=now;t+=dt;
+if(!drag){
+for(let i=0;i<4;i++){const h=dt/4,d=Math.hypot(x,y)||1,ux=x/d,uy=y/d,s=(d-L)*160,rv=vx*ux+vy*uy;
+const breeze=calm.matches?0:Math.sin(t*2.9)*38;
+vx+=(-ux*(s+rv*13)-vx*.45+breeze)*h;vy+=(900-uy*(s+rv*13)-vy*.45)*h;x+=vx*h;y+=vy*h}}
+draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const toggle=()=>fade();
+btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);
+drag={sx:e.clientX,sy:e.clientY,ox:e.clientX-(ax+x),oy:e.clientY-y,max:0,px:x,py:y,time:e.timeStamp};vx=vy=0});
+btn.addEventListener('pointermove',e=>{if(!drag)return;
+let nx=e.clientX-drag.ox-ax,ny=e.clientY-drag.oy;
+const dt=Math.max((e.timeStamp-drag.time)/1000,.008);
+vx=(nx-drag.px)/dt;vy=(ny-drag.py)/dt;drag.px=x=nx;drag.py=y=ny;drag.time=e.timeStamp;
+drag.max=Math.max(drag.max,Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy))});
+function release(e){if(!drag)return;const m=drag.max;if(e.timeStamp-drag.time>80)vx=vy=0;drag=null;
+vx=Math.max(-900,Math.min(900,vx));vy=Math.max(-900,Math.min(900,vy));
+if(e.type!=='pointerup')return;
+if(m<6){vy+=420;toggle()}else if(m>30)toggle()}
+btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);
+btn.addEventListener('click',e=>{if(e.detail===0){vy+=420;toggle()}});
+})();
+</script>
+</body></html>
